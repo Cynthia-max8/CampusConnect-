@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Opportunities | CampusConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Posted Opportunities</h2>
+        <a href="{% url 'organization_dashboard' %}" class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% for opportunity in opportunities %}
+        <div class="card shadow-sm p-3 mb-3">
+            <h5>{{ opportunity.title }}</h5>
+
+            <p class="mb-1">
+                <strong>Category:</strong> {{ opportunity.get_category_display }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Location:</strong> {{ opportunity.location }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Deadline:</strong> {{ opportunity.deadline }}
+            </p>
+
+            <p class="mb-2">
+                <strong>Status:</strong>
+                {% if opportunity.is_active %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+            </p>
+
+            <div class="d-flex gap-2">
+    <a href="{% url 'opportunity_detail' opportunity.id %}"
+       class="btn btn-outline-primary btn-sm">
+        View Details
+    </a>
+
+    <a href="{% url 'edit_opportunity' opportunity.id %}"
+       class="btn btn-warning btn-sm">
+        Edit Opportunity
+    </a>
+    {% if opportunity.is_active %}
+    <form method="POST"
+          action="{% url 'deactivate_opportunity' opportunity.id %}"
+          onsubmit="return confirm('Deactivate this opportunity?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">
+            Deactivate
+        </button>
+    </form>
+{% else %}
+    <form method="POST"
+          action="{% url 'reactivate_opportunity' opportunity.id %}"
+          onsubmit="return confirm('Reactivate this opportunity?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm">
+            Reactivate
+        </button>
+    </form>
+{% endif %}
+</div>
+        </div>
+
+    {% empty %}
+        <div class="alert alert-info">
+            You have not posted any opportunities yet.
+        </div>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

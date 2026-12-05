@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Dashboard | CampusConnect</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="#">CampusConnect</a>
+        <form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-light btn-sm">Logout</button>
+</form>
+    </div>
+</nav>
+
+<div class="container mt-5">
+
+    <div class="mb-4">
+        <h2>Welcome, {{ request.user.username }}!</h2>
+        <p class="text-muted">Organization Dashboard</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Organization Profile Information -->
+    {% if request.user.organization_profile %}
+        <div class="card shadow-sm p-4 mb-4">
+            <h4 class="mb-3">Organization Information</h4>
+
+            <p><strong>Organization Name:</strong> {{ request.user.organization_profile.organization_name }}</p>
+
+            <p><strong>Description:</strong> {{ request.user.organization_profile.description|default:"Not provided" }}</p>
+
+            <p><strong>Website:</strong>
+                {% if request.user.organization_profile.website %}
+                    <a href="{{ request.user.organization_profile.website }}" target="_blank" rel="noopener noreferrer">
+                        {{ request.user.organization_profile.website }}
+                    </a>
+                {% else %}
+                    Not provided
+                {% endif %}
+            </p>
+
+            <p><strong>Location:</strong> {{ request.user.organization_profile.location }}</p>
+
+            <a href="{% url 'organization_profile' %}" class="btn btn-outline-primary">
+                Update Organization Profile
+            </a>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            You have not completed your organization profile yet.
+            <a href="{% url 'organization_profile' %}">Complete your profile</a>
+        </div>
+    {% endif %}
+
+<h4 class="mb-3">Organization Statistics</h4>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h2 class="text-primary">{{ total_opportunities }}</h2>
+            <p class="mb-0">Opportunities Posted</p>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h2 class="text-success">{{ total_applications }}</h2>
+            <p class="mb-0">Applications Received</p>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h2 class="text-warning">{{ pending_applications }}</h2>
+            <p class="mb-0">Pending Applications</p>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h2 class="text-info">{{ accepted_applications }}</h2>
+            <p class="mb-0">Accepted Applications</p>
+        </div>
+    </div>
+
+</div>
+
+
+    <!-- Organization Services -->
+    <h4 class="mb-3">Organization Services</h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h5>Post an Opportunity</h5>
+                <p>Publish internships, attachments, scholarships and job opportunities for students.</p>
+                <a href="{% url 'create_opportunity' %}" class="btn btn-primary">
+                    Post Opportunity
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+    <div class="card shadow-sm p-3 h-100">
+        <h5>My Posted Opportunities</h5>
+        <p>View and keep track of all opportunities published by your organization.</p>
+        <a href="{% url 'my_opportunities' %}" class="btn btn-outline-primary">
+            View My Opportunities
+        </a>
+    </div>
+</div>
+
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h5>Manage Applications</h5>
+                <p>Review applications submitted by students and update their status.</p>
+                <a href="{% url 'organization_applications' %}" class="btn btn-success">
+                    View Applications
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h5>My Organization Profile</h5>
+                <p>Manage your organization's information and contact details.</p>
+                <a href="{% url 'organization_profile' %}" class="btn btn-info">
+                    Manage Profile
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<footer class="text-center mt-5 py-3 text-muted">
+    <p>&copy; 2026 CampusConnect. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>
