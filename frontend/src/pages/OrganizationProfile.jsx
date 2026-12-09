@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function OrganizationProfile() {
   const navigate = useNavigate()
@@ -28,7 +29,7 @@ function OrganizationProfile() {
 
       try {
         const response = await fetch(
-          'http://127.0.0.1:8000/accounts/api/organization-profile/',
+          `${API_BASE_URL}/accounts/api/organization-profile/`,
           {
             headers: {
               Authorization: `Token ${token}`,
@@ -71,7 +72,7 @@ function OrganizationProfile() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/accounts/api/organization-profile/',
+        `${API_BASE_URL}/accounts/api/organization-profile/`,
         {
           method: 'PUT',
           headers: {

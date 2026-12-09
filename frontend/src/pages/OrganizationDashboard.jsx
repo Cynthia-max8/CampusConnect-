@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function OrganizationDashboard() {
   const [opportunities, setOpportunities] = useState([])
@@ -33,11 +34,11 @@ function OrganizationDashboard() {
           profileResponse,
         ] = await Promise.all([
           fetch(
-            'http://127.0.0.1:8000/opportunities/api/my-opportunities/',
+            `${API_BASE_URL}/opportunities/api/my-opportunities/`,
             { headers }
           ),
-          fetch('http://127.0.0.1:8000/applications/api/', { headers }),
-          fetch('http://127.0.0.1:8000/accounts/api/organization-profile/', {
+          fetch(`${API_BASE_URL}/applications/api/`, { headers }),
+          fetch(`${API_BASE_URL}/accounts/api/organization-profile/`, {
             headers,
           }),
         ])
@@ -92,7 +93,7 @@ function OrganizationDashboard() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/applications/api/${applicationId}/update-status/`,
+        `${API_BASE_URL}/applications/api/${applicationId}/update-status/`,
         {
           method: 'PATCH',
           headers: {

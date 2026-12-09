@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function OpportunityDetail() {
   const { id } = useParams()
@@ -13,7 +14,7 @@ function OpportunityDetail() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    fetch(`http://127.0.0.1:8000/opportunities/api/${id}/`)
+    fetch(`${API_BASE_URL}/opportunities/api/${id}/`)
       .then(response => {
         if (!response.ok) {
           throw new Error('Opportunity not found')
@@ -40,7 +41,7 @@ function OpportunityDetail() {
       }
 
       const response = await fetch(
-        'http://127.0.0.1:8000/applications/api/create/',
+        `${API_BASE_URL}/applications/api/create/`,
         {
           method: 'POST',
           headers: {

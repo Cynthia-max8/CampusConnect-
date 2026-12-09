@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState('')
@@ -17,7 +18,7 @@ function Login({ onLogin }) {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/api-token-auth/',
+        `${API_BASE_URL}/api-token-auth/`,
         {
           method: 'POST',
           headers: {
@@ -36,7 +37,7 @@ function Login({ onLogin }) {
       localStorage.setItem('authToken', data.token)
 
       const userResponse = await fetch(
-        'http://127.0.0.1:8000/accounts/api/me/',
+        `${API_BASE_URL}/accounts/api/me/`,
         {
           headers: {
             Authorization: `Token ${data.token}`,

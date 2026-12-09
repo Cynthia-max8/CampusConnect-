@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function CreateOpportunity() {
   const [formData, setFormData] = useState({
@@ -32,7 +33,7 @@ function CreateOpportunity() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/opportunities/api/create/',
+        `${API_BASE_URL}/opportunities/api/create/`,
         {
           method: 'POST',
           headers: {

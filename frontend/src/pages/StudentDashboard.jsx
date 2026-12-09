@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function StudentDashboard() {
   const [applications, setApplications] = useState([])
@@ -24,8 +25,8 @@ function StudentDashboard() {
 
       try {
         const [applicationsResponse, profileResponse] = await Promise.all([
-          fetch('http://127.0.0.1:8000/applications/api/', { headers }),
-          fetch('http://127.0.0.1:8000/accounts/api/student-profile/', {
+          fetch(`${API_BASE_URL}/applications/api/`, { headers }),
+          fetch(`${API_BASE_URL}/accounts/api/student-profile/`, {
             headers,
           }),
         ])

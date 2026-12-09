@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function StudentProfile() {
   const navigate = useNavigate()
@@ -30,7 +31,7 @@ function StudentProfile() {
 
       try {
         const response = await fetch(
-          'http://127.0.0.1:8000/accounts/api/student-profile/',
+          `${API_BASE_URL}/accounts/api/student-profile/`,
           {
             headers: {
               Authorization: `Token ${token}`,
@@ -72,7 +73,7 @@ function StudentProfile() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/accounts/api/student-profile/',
+        `${API_BASE_URL}/accounts/api/student-profile/`,
         {
           method: 'PUT',
           headers: {

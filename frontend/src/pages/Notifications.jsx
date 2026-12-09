@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function Notifications() {
   const [notifications, setNotifications] = useState([])
@@ -19,7 +20,7 @@ function Notifications() {
 
       try {
         const response = await fetch(
-          'http://127.0.0.1:8000/applications/api/notifications/',
+          `${API_BASE_URL}/applications/api/notifications/`,
           {
             headers: {
               Authorization: `Token ${token}`,
@@ -49,7 +50,7 @@ function Notifications() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/applications/api/notifications/${notificationId}/`,
+        `${API_BASE_URL}/applications/api/notifications/${notificationId}/`,
         {
           method: 'PATCH',
           headers: {

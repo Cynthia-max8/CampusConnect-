@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
+
 
 function Opportunities() {
   const [opportunities, setOpportunities] = useState([])
@@ -21,7 +23,13 @@ function Opportunities() {
         if (category) params.append('category', category)
 
         const response = await fetch(
-          `http://127.0.0.1:8000/opportunities/api/?${params.toString()}`
+          `${API_BASE_URL}/opportunities/api/list/?${params.toString()}`,
+          {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
         )
 
         if (!response.ok) {

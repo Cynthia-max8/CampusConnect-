@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from "../api";
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -30,7 +31,7 @@ function Register() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/accounts/api/register/',
+        `${API_BASE_URL}/accounts/api/register/`,
         {
           method: 'POST',
           headers: {
