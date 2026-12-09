@@ -23,7 +23,7 @@ function Opportunities() {
         if (category) params.append('category', category)
 
         const response = await fetch(
-          `${API_BASE_URL}/opportunities/api/list/?${params.toString()}`,
+          `${API_BASE_URL}/opportunities/api/?${params.toString()}`,
           {
             method: 'GET',
             headers: {
