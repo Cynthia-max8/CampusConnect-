@@ -4,8 +4,13 @@ from django.contrib import messages
 from opportunities.models import Opportunity
 from .models import Application, Notification
 from .forms import ApplicationForm
-
-
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from .serializers import ApplicationSerializer
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from .serializers import NotificationSerializer
 
 @login_required
 def apply_opportunity(request, opportunity_id):
@@ -187,3 +192,188 @@ def mark_notification_read(request, notification_id):
         notification.save()
 
     return redirect('student_notifications')
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def application_api_list(request):
+
+    if request.user.role == 'STUDENT':
+        applications = Application.objects.filter(
+            student=request.user
+        )
+
+    elif request.user.role == 'ORGANIZATION':
+        applications = Application.objects.filter(
+            opportunity__organization=request.user
+        )
+
+    else:
+        return Response(
+            {'error': 'Invalid user role.'},
+            status=403
+        )
+
+    serializer = ApplicationSerializer(
+        applications,
+        many=True
+    )
+
+    return Response(serializer.data)
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def application_api_detail(request, application_id):
+
+    if request.user.role == 'STUDENT':
+        application = get_object_or_404(
+            Application,
+            id=application_id,
+            student=request.user
+        )
+
+    elif request.user.role == 'ORGANIZATION':
+        application = get_object_or_404(
+            Application,
+            id=application_id,
+            opportunity__organization=request.user
+        )
+
+    else:
+        return Response(
+            {'error': 'Invalid user role.'},
+            status=403
+        )
+
+    serializer = ApplicationSerializer(application)
+
+    return Response(serializer.data)
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def application_api_create(request):
+
+    if request.user.role != 'STUDENT':
+        return Response(
+            {'error': 'Only students can apply.'},
+            status=403
+        )
+
+    serializer = ApplicationSerializer(data=request.data)
+
+    if serializer.is_valid():
+        opportunity_id = serializer.validated_data['opportunity'].id
+
+        opportunity = get_object_or_404(
+            Opportunity,
+            id=opportunity_id,
+            is_active=True
+        )
+
+        if Application.objects.filter(
+            student=request.user,
+            opportunity=opportunity
+        ).exists():
+            return Response(
+                {'error': 'You have already applied for this opportunity.'},
+                status=400
+            )
+
+        serializer.save(student=request.user)
+
+        return Response(
+            serializer.data,
+            status=201
+        )
+
+    return Response(serializer.errors, status=400)
+
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def application_api_update_status(request, application_id):
+
+    if request.user.role != 'ORGANIZATION':
+        return Response(
+            {'error': 'Only organizations can update application status.'},
+            status=403
+        )
+
+    application = get_object_or_404(
+        Application,
+        id=application_id,
+        opportunity__organization=request.user
+    )
+
+    new_status = request.data.get('status')
+
+    if new_status not in ['ACCEPTED', 'REJECTED']:
+        return Response(
+            {'error': 'Status must be ACCEPTED or REJECTED.'},
+            status=400
+        )
+
+    # Check whether the status has changed
+    if application.status == new_status:
+        return Response(
+            {
+                'message': 'Application already has this status.',
+                'status': application.status
+            },
+            status=200
+        )
+
+    # Update the application
+    application.status = new_status
+    application.save()
+
+    # Notify the student only when the status changes
+    Notification.objects.create(
+        student=application.student,
+        message=(
+            f'Your application for {application.opportunity.title} '
+            f'has been {new_status.lower()}.'
+        )
+    )
+
+    serializer = ApplicationSerializer(application)
+
+    return Response(serializer.data, status=200)
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def notification_api_list(request):
+
+    if request.user.role != 'STUDENT':
+        return Response(
+            {'error': 'Only students can view notifications.'},
+            status=403
+        )
+
+    notifications = Notification.objects.filter(
+        student=request.user
+    ).order_by('-created_at')
+
+    serializer = NotificationSerializer(
+        notifications,
+        many=True
+    )
+
+    return Response(serializer.data)
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def notification_api_mark_read(request, notification_id):
+
+    if request.user.role != 'STUDENT':
+        return Response(
+            {'error': 'Only students can update notifications.'},
+            status=403
+        )
+
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        student=request.user
+    )
+
+    notification.is_read = True
+    notification.save()
+
+    serializer = NotificationSerializer(notification)
+
+    return Response(serializer.data, status=200)

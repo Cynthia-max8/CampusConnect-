@@ -1,3 +1,4 @@
+
 from django.urls import path
 from . import views
 
@@ -7,13 +8,59 @@ urlpatterns = [
         views.apply_opportunity,
         name='apply_opportunity'
     ),
-    path('organization/', views.organization_applications, name='organization_applications'),
-    path('update-status/<int:application_id>/', views.update_application_status, name='update_application_status'),
-    path('my-applications/', views.my_applications, name='my_applications'),
-    path('notifications/', views.student_notifications, name='student_notifications'),
     path(
-    'notifications/read/<int:notification_id>/',
-    views.mark_notification_read,
-    name='mark_notification_read'
-),
+        'organization/',
+        views.organization_applications,
+        name='organization_applications'
+    ),
+    path(
+        'update-status/<int:application_id>/',
+        views.update_application_status,
+        name='update_application_status'
+    ),
+    path(
+        'my-applications/',
+        views.my_applications,
+        name='my_applications'
+    ),
+    path(
+        'notifications/',
+        views.student_notifications,
+        name='student_notifications'
+    ),
+    path(
+        'notifications/read/<int:notification_id>/',
+        views.mark_notification_read,
+        name='mark_notification_read'
+    ),
+    path(
+        'api/',
+        views.application_api_list,
+        name='application_api_list'
+    ),
+    path(
+    'api/<int:application_id>/',
+    views.application_api_detail,
+    name='application_api_detail'
+    ),
+    path(
+        'api/create/',
+        views.application_api_create,
+        name='application_api_create'
+    ),
+    path(
+        'api/<int:application_id>/update-status/',
+        views.application_api_update_status,
+        name='application_api_update_status'
+    ),
+    path(
+        'api/notifications/',
+        views.notification_api_list,
+        name='notification_api_list'
+    ),
+    path(
+        'api/notifications/<int:notification_id>/',
+        views.notification_api_mark_read,
+        name='notification_api_mark_read'
+    ),
 ]

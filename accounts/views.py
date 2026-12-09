@@ -4,6 +4,16 @@ from .forms import RegistrationForm, StudentProfileForm, OrganizationProfileForm
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.forms import AuthenticationForm
 from applications.models import Notification, Application
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from .serializers import (
+    StudentProfileSerializer,
+    OrganizationProfileSerializer,
+    RegistrationSerializer,
+)
 
 
 def register(request):
@@ -21,6 +31,27 @@ def register(request):
         form = RegistrationForm()
 
     return render(request, 'accounts/register.html', {'form': form})
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def register_api(request):
+    serializer = RegistrationSerializer(data=request.data)
+
+    if serializer.is_valid():
+        user = serializer.save()
+
+        return Response(
+            {
+                'message': 'Account created successfully!',
+                'username': user.username,
+                'role': user.role,
+            },
+            status=status.HTTP_201_CREATED
+        )
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
 def user_login(request):
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
@@ -161,3 +192,82 @@ def organization_profile(request):
         form = OrganizationProfileForm(instance=profile)
 
     return render(request, 'accounts/organization_profile.html', {'form': form})
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def current_user(request):
+    return Response({
+        'id': request.user.id,
+        'username': request.user.username,
+        'role': request.user.role,
+    })
+
+@api_view(['GET', 'PUT'])
+@permission_classes([IsAuthenticated])
+def student_profile_api(request):
+    if request.user.role != 'STUDENT':
+        return Response(
+            {'error': 'Only students can access this profile.'},
+            status=403
+        )
+
+    from .models import StudentProfile
+
+    profile, created = StudentProfile.objects.get_or_create(
+        user=request.user,
+        defaults={
+            'course': '',
+            'institution': '',
+            'year_of_study': 1,
+        }
+    )
+
+    if request.method == 'GET':
+        serializer = StudentProfileSerializer(profile)
+        return Response(serializer.data)
+
+    serializer = StudentProfileSerializer(
+        profile,
+        data=request.data
+    )
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors, status=400)
+
+
+@api_view(['GET', 'PUT'])
+@permission_classes([IsAuthenticated])
+def organization_profile_api(request):
+    if request.user.role != 'ORGANIZATION':
+        return Response(
+            {'error': 'Only organizations can access this profile.'},
+            status=403
+        )
+
+    from .models import OrganizationProfile
+
+    profile, created = OrganizationProfile.objects.get_or_create(
+        user=request.user,
+        defaults={
+            'organization_name': '',
+            'location': '',
+        }
+    )
+
+    if request.method == 'GET':
+        serializer = OrganizationProfileSerializer(profile)
+        return Response(serializer.data)
+
+    serializer = OrganizationProfileSerializer(
+        profile,
+        data=request.data
+    )
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors, status=400)
+
